@@ -1,0 +1,442 @@
+-- ========================================================
+-- SG SPAMMER V4 // FULL SCRIPT (Key Gate + RP Rainbow + Rayfield)
+-- ========================================================
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TextChatService = game:GetService("TextChatService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local REQUIRED_KEY = "SGH4TERKAPAPAJACK"
+
+local KEY_GUI_NAME = "SgV4KeySystemGui"
+if playerGui:FindFirstChild(KEY_GUI_NAME) then
+	playerGui[KEY_GUI_NAME]:Destroy()
+end
+
+local function copyToClipboard(text)
+	local ok = false
+	if type(setclipboard) == "function" then
+		ok = pcall(setclipboard, text)
+	elseif type(toclipboard) == "function" then
+		ok = pcall(toclipboard, text)
+	end
+	return ok
+end
+
+local function startMainScript()
+	-- ========================================================
+	-- PART 1: Brookhaven Auto Name, Bio (Rainbow Loop) & Chat Sender
+	-- ========================================================
+	local myRPName = "SG SPAMMER V4"
+	local myRPBio = "Script Made By SG_CKxJ4CK!"
+	local chatMsg = "@=@=@=@=@=@=@=@=@=@=@=@=@=@=@=@=@=@=@=@=@=@=@=@=SG V4 LOADED =@=@=@=@=@@=@=@=@=@=@=@=@=@=@=@=@=@=@=@=@=@=@="
+
+	local RE = ReplicatedStorage:WaitForChild("RE", 10)
+	local nameEvent = RE and RE:FindFirstChild("1RPNam1eTex1t")
+	local colorEvent = RE and RE:FindFirstChild("1RPNam1eColo1r")
+
+	local function getRGBColor()
+		local hue = (os.clock() % 5) / 5
+		return Color3.fromHSV(hue, 1, 1)
+	end
+
+	task.spawn(function()
+		task.wait(0.5)
+		if TextChatService.ChatVersion == Enum.ChatVersion.TextChatService then
+			local generalChannel = TextChatService.TextChannels:FindFirstChild("RBXGeneral")
+			if generalChannel then
+				pcall(function()
+					generalChannel:SendAsync(chatMsg)
+				end)
+			end
+		else
+			local legacyEvents = ReplicatedStorage:FindFirstChild("DefaultChatSystemChatEvents")
+			local sayReq = legacyEvents and legacyEvents:FindFirstChild("SayMessageRequest")
+			if sayReq then
+				pcall(function()
+					sayReq:FireServer(chatMsg, "All")
+				end)
+			end
+		end
+	end)
+
+	task.spawn(function()
+		if nameEvent then
+			for _ = 1, 8 do
+				pcall(function()
+					local rgb = getRGBColor()
+					nameEvent:FireServer("RolePlayName", myRPName, rgb)
+					task.wait(0.1)
+					nameEvent:FireServer("RolePlayBio", myRPBio, rgb)
+				end)
+				task.wait(0.25)
+			end
+		end
+
+		if colorEvent then
+			while true do
+				local rgb = getRGBColor()
+				pcall(function()
+					colorEvent:FireServer("PickingRPNameColor", rgb)
+					colorEvent:FireServer("PickingRPBioColor", rgb)
+				end)
+				task.wait(0.08)
+			end
+		end
+	end)
+
+	-- ========================================================
+	-- PART 2: SG SPAMMER V4 Rayfield GUI (Movable Panel)
+	-- ========================================================
+	local Rayfield = loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
+
+	local generalChannel = TextChatService.ChatVersion == Enum.ChatVersion.TextChatService
+		and TextChatService.TextChannels:FindFirstChild("RBXGeneral")
+
+	local sayMessageEvent = ReplicatedStorage:FindFirstChild("DefaultChatSystemChatEvents")
+		and ReplicatedStorage.DefaultChatSystemChatEvents:FindFirstChild("SayMessageRequest")
+
+	local Window = Rayfield:CreateWindow({
+		Name = "⚡ SG SPAMMER V4 ⚡",
+		LoadingTitle = "SG SPAMMER V4",
+		LoadingSubtitle = "by SG_CKxJ4CK",
+		ConfigurationSaving = { Enabled = false }
+	})
+
+	local Tab = Window:CreateTab("Main Controls", 4483345998)
+
+	local running = false
+	local generation = 0
+	local haterList = { "HATER 1", "HATER 2", "HATER 3", "HATER 4" }
+	local haterIndex = 1
+	local speed = 0.8
+
+	local messageCount = 0
+	local borderMode = 1
+	local roastIndex = 0
+
+	local roastLines = {
+		"ABE NOOBDE PEHLE GAME KHELNA SEEKH LE 🤡",
+		"TERE SE TEZ TOH MERA WIFI CHALTA HAI 📶",
+		"BHAI TU LOBBY MEIN HI REH TERE BAS KI NAHI 💀",
+		"ITNA LAG TOH MERI PURANI NOKIA MEIN BHI NAHI THA 📱",
+		"AVATAR DEKH KE LAGTA HAI FREE ITEMS KA BHANDARA THA 👕",
+		"BETA TUMSE NA HO PAYEGA GHAR JAO 😂",
+		"AIM HAI YA ANDHA TEER EK BHI NAHI LAG RAHA 🎯",
+		"BOTS BHI TERE SE ACHHA KHEL LETE HAIN 🤖",
+		"OVERACTING KE 50 RUPEES KAAT ISKE 💸",
+		"PRO BANNE CHALA THA JOKER BAN KE REH GAYA 🃏",
+		"TERI SPEED SE TEZ TOH KACHUA BHAAGTA HAI 🐢",
+		"CHUP CHAP KONE MEIN BAITH JA CHHOTE 🤫",
+		"AAJ BHI TUTORIAL LEVEL PE ATAK GAYA KYA 🛠️",
+		"HAWA NIKAL GAYI EK HI ROUND MEIN 🎈",
+		"JA JAKE POGO DEKH YE GAME TERE LIYE NAHI 📺"
+	}
+
+	local function sendChatMessage(msg)
+		pcall(function()
+			if generalChannel then
+				generalChannel:SendAsync(msg)
+			elseif sayMessageEvent then
+				sayMessageEvent:FireServer(msg, "All")
+			end
+		end)
+	end
+
+	local function getBorder()
+		if borderMode == 1 then
+			return string.rep("/////===", 10)
+		elseif borderMode == 2 then
+			return string.rep("~~~~~===", 10)
+		elseif borderMode == 3 then
+			return string.rep("@_-", 30)
+		else
+			return string.rep("/////+++", 10)
+		end
+	end
+
+	local function getNextRoastLine()
+		roastIndex = (roastIndex % #roastLines) + 1
+		return roastLines[roastIndex]
+	end
+
+	local function buildFinalMsg()
+		local border = getBorder()
+		local line = getNextRoastLine()
+
+		local currentHater = haterList[haterIndex]
+		if not currentHater or currentHater == "" then
+			currentHater = "HATER 1"
+		end
+
+		haterIndex = (haterIndex % #haterList) + 1
+		local cleanName = string.upper(currentHater)
+
+		local msg = string.format("%s\n[⚡ %s] %s [SG_CKxJ4CK ON TOP 👑]", border, cleanName, line)
+		if #msg > 185 then
+			msg = string.format("[⚡ %s] %s [SG_CKxJ4CK ON TOP 👑]", cleanName, line)
+		end
+		return msg
+	end
+
+	Tab:CreateLabel("⚡ SG SPAMMER V4 ⚡")
+	Tab:CreateLabel("👑 MAIN OWNER: SG_CKxJ4CK")
+	Tab:CreateLabel("🔥 CREATOR: SG_CKxJ4CK")
+
+	Tab:CreateInput({
+		Name = "HATER 1 Name",
+		PlaceholderText = "Enter Name",
+		RemoveTextAfterFocusLost = false,
+		Callback = function(Value)
+			haterList[1] = Value ~= "" and Value or "HATER 1"
+		end,
+	})
+
+	Tab:CreateInput({
+		Name = "HATER 2 Name",
+		PlaceholderText = "Enter Name",
+		RemoveTextAfterFocusLost = false,
+		Callback = function(Value)
+			haterList[2] = Value ~= "" and Value or "HATER 2"
+		end,
+	})
+
+	Tab:CreateInput({
+		Name = "HATER 3 Name",
+		PlaceholderText = "Enter Name",
+		RemoveTextAfterFocusLost = false,
+		Callback = function(Value)
+			haterList[3] = Value ~= "" and Value or "HATER 3"
+		end,
+	})
+
+	Tab:CreateInput({
+		Name = "HATER 4 Name",
+		PlaceholderText = "Enter Name",
+		RemoveTextAfterFocusLost = false,
+		Callback = function(Value)
+			haterList[4] = Value ~= "" and Value or "HATER 4"
+		end,
+	})
+
+	Tab:CreateSlider({
+		Name = "Speed Slider (Seconds)",
+		Range = { 0.01, 4.0 },
+		Increment = 0.01,
+		Suffix = "sec",
+		CurrentValue = 0.8,
+		Flag = "SpeedSlider",
+		Callback = function(Value)
+			speed = Value
+		end,
+	})
+
+	local preview = Tab:CreateLabel("STATUS: READY")
+
+	Tab:CreateToggle({
+		Name = "START / STOP SPAMMER",
+		CurrentValue = false,
+		Flag = "SpammerToggle",
+		Callback = function(Value)
+			running = Value
+			generation = generation + 1
+			local currentGeneration = generation
+			messageCount = 0
+			borderMode = 1
+
+			if not running then
+				preview:Set("STATUS: STOPPED")
+				return
+			end
+
+			task.spawn(function()
+				while running and currentGeneration == generation do
+					local msg = buildFinalMsg()
+					preview:Set(msg)
+					sendChatMessage(msg)
+
+					messageCount = messageCount + 1
+
+					if messageCount >= 8 then
+						messageCount = 0
+						borderMode = (borderMode % 4) + 1
+						preview:Set("RESTING FOR 1.5 SECONDS...")
+						task.wait(1.5)
+					else
+						task.wait(speed)
+					end
+				end
+			end)
+		end,
+	})
+
+	Tab:CreateButton({
+		Name = "Preview Message",
+		Callback = function()
+			preview:Set(buildFinalMsg())
+		end,
+	})
+end
+
+-- ========================================================
+-- PART 0: SG V4 KEY SYSTEM GUI
+-- ========================================================
+local keyGui = Instance.new("ScreenGui")
+keyGui.Name = KEY_GUI_NAME
+keyGui.ResetOnSpawn = false
+keyGui.IgnoreGuiInset = true
+keyGui.DisplayOrder = 1000
+keyGui.Parent = playerGui
+
+local backdrop = Instance.new("Frame")
+backdrop.Size = UDim2.fromScale(1, 1)
+backdrop.BackgroundColor3 = Color3.fromRGB(10, 11, 14)
+backdrop.BackgroundTransparency = 0.25
+backdrop.BorderSizePixel = 0
+backdrop.Parent = keyGui
+
+local card = Instance.new("Frame")
+card.AnchorPoint = Vector2.new(0.5, 0.5)
+card.Position = UDim2.fromScale(0.5, 0.5)
+card.Size = UDim2.fromOffset(470, 290)
+card.BackgroundColor3 = Color3.fromRGB(18, 20, 26)
+card.BorderSizePixel = 0
+card.Parent = backdrop
+Instance.new("UICorner", card).CornerRadius = UDim.new(0, 14)
+
+local cardStroke = Instance.new("UIStroke", card)
+cardStroke.Thickness = 2
+cardStroke.Color = Color3.fromRGB(235, 45, 58)
+
+local topBar = Instance.new("Frame")
+topBar.Size = UDim2.new(1, 0, 0, 40)
+topBar.BackgroundColor3 = Color3.fromRGB(26, 20, 25)
+topBar.BorderSizePixel = 0
+topBar.Parent = card
+Instance.new("UICorner", topBar).CornerRadius = UDim.new(0, 14)
+
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.fromOffset(30, 30)
+closeBtn.Position = UDim2.new(1, -38, 0.5, -15)
+closeBtn.BackgroundTransparency = 1
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.TextSize = 16
+closeBtn.TextColor3 = Color3.fromRGB(210, 210, 220)
+closeBtn.Text = "X"
+closeBtn.Parent = topBar
+closeBtn.MouseButton1Click:Connect(function()
+	keyGui:Destroy()
+end)
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -40, 0, 34)
+title.Position = UDim2.fromOffset(20, 46)
+title.BackgroundTransparency = 1
+title.Font = Enum.Font.GothamBlack
+title.TextSize = 24
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Text = "SG V4 KEY SYSTEM"
+title.Parent = card
+
+local subtitle = Instance.new("TextLabel")
+subtitle.Size = UDim2.new(1, -40, 0, 34)
+subtitle.Position = UDim2.fromOffset(20, 80)
+subtitle.BackgroundTransparency = 1
+subtitle.Font = Enum.Font.Gotham
+subtitle.TextSize = 11
+subtitle.TextColor3 = Color3.fromRGB(165, 172, 188)
+subtitle.Text = "ENTER YOUR PRODUCT KEY TO CONTINUE\nDELTA EXECUTOR AUTHENTICATION"
+subtitle.Parent = card
+
+local boxWrap = Instance.new("Frame")
+boxWrap.Size = UDim2.new(1, -56, 0, 46)
+boxWrap.Position = UDim2.fromOffset(28, 124)
+boxWrap.BackgroundColor3 = Color3.fromRGB(14, 15, 20)
+boxWrap.BorderSizePixel = 0
+boxWrap.Parent = card
+Instance.new("UICorner", boxWrap).CornerRadius = UDim.new(0, 8)
+local boxStroke = Instance.new("UIStroke", boxWrap)
+boxStroke.Thickness = 1.6
+boxStroke.Color = Color3.fromRGB(220, 42, 54)
+
+local keyBox = Instance.new("TextBox")
+keyBox.Size = UDim2.new(1, -54, 1, 0)
+keyBox.Position = UDim2.fromOffset(12, 0)
+keyBox.BackgroundTransparency = 1
+keyBox.Font = Enum.Font.Code
+keyBox.TextSize = 15
+keyBox.TextXAlignment = Enum.TextXAlignment.Left
+keyBox.TextColor3 = Color3.fromRGB(245, 248, 255)
+keyBox.PlaceholderColor3 = Color3.fromRGB(115, 122, 138)
+keyBox.PlaceholderText = "Paste key here..."
+keyBox.Text = REQUIRED_KEY
+keyBox.ClearTextOnFocus = false
+keyBox.Parent = boxWrap
+
+local copyKeyBtn = Instance.new("TextButton")
+copyKeyBtn.Size = UDim2.fromOffset(36, 32)
+copyKeyBtn.Position = UDim2.new(1, -42, 0.5, -16)
+copyKeyBtn.BackgroundColor3 = Color3.fromRGB(32, 34, 44)
+copyKeyBtn.Font = Enum.Font.GothamBold
+copyKeyBtn.TextSize = 11
+copyKeyBtn.TextColor3 = Color3.fromRGB(235, 238, 248)
+copyKeyBtn.Text = "KEY"
+copyKeyBtn.Parent = boxWrap
+Instance.new("UICorner", copyKeyBtn).CornerRadius = UDim.new(0, 6)
+
+local statusLbl = Instance.new("TextLabel")
+statusLbl.Size = UDim2.new(1, -56, 0, 20)
+statusLbl.Position = UDim2.fromOffset(28, 174)
+statusLbl.BackgroundTransparency = 1
+statusLbl.Font = Enum.Font.Code
+statusLbl.TextSize = 11
+statusLbl.TextColor3 = Color3.fromRGB(185, 192, 208)
+statusLbl.Text = "Status: Key Loaded | Press VERIFY KEY"
+statusLbl.Parent = card
+
+local verifyBtn = Instance.new("TextButton")
+verifyBtn.Size = UDim2.new(1, -56, 0, 42)
+verifyBtn.Position = UDim2.fromOffset(28, 204)
+verifyBtn.BackgroundColor3 = Color3.fromRGB(210, 34, 52)
+verifyBtn.Font = Enum.Font.GothamBlack
+verifyBtn.TextSize = 13
+verifyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+verifyBtn.Text = "VERIFY KEY"
+verifyBtn.Parent = card
+Instance.new("UICorner", verifyBtn).CornerRadius = UDim.new(0, 8)
+
+local footer = Instance.new("TextLabel")
+footer.Size = UDim2.new(1, -24, 0, 22)
+footer.Position = UDim2.new(0, 12, 1, -28)
+footer.BackgroundTransparency = 1
+footer.Font = Enum.Font.Code
+footer.TextSize = 10
+footer.TextColor3 = Color3.fromRGB(130, 138, 156)
+footer.Text = "Delta Executor v4.2.1 • Discord: discord.gg/sgexecutor • Created by SG Team"
+footer.Parent = card
+
+copyKeyBtn.MouseButton1Click:Connect(function()
+	local copied = copyToClipboard(REQUIRED_KEY)
+	keyBox.Text = REQUIRED_KEY
+	statusLbl.TextColor3 = Color3.fromRGB(120, 220, 255)
+	statusLbl.Text = copied and "Key copied to clipboard!" or "Key ready in box!"
+end)
+
+verifyBtn.MouseButton1Click:Connect(function()
+	local entered = string.upper(keyBox.Text:gsub("^%s*(.-)%s*$", "%1"))
+	if entered == REQUIRED_KEY then
+		statusLbl.TextColor3 = Color3.fromRGB(95, 255, 155)
+		statusLbl.Text = "Status: Verified! Loading SG SPAMMER V4..."
+		local fade = TweenService:Create(backdrop, TweenInfo.new(0.25), { BackgroundTransparency = 1 })
+		fade:Play()
+		task.wait(0.25)
+		keyGui:Destroy()
+		startMainScript()
+	else
+		statusLbl.TextColor3 = Color3.fromRGB(255, 95, 105)
+		statusLbl.Text = "Status: Invalid Key! Try again."
+	end
+end)
